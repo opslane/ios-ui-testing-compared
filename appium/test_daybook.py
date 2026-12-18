@@ -1,8 +1,14 @@
 from appium.webdriver.common.appiumby import AppiumBy
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 
 def tap(driver, id):
-    driver.find_element(AppiumBy.ACCESSIBILITY_ID, id).click()
+    # Appium doesn't wait for the app on its own; without this, the first tap
+    # can run before the app is back on screen.
+    WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable((AppiumBy.ACCESSIBILITY_ID, id))
+    ).click()
 
 
 def total(driver):
