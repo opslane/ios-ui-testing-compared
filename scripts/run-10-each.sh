@@ -2,6 +2,8 @@
 # On a Mac with Xcode, from the repo root: install the three tools once, then run
 # each tool 10 times, taking turns, each run on a freshly erased simulator.
 # Results go to ~/results (results.jsonl has one line per run).
+# WARNING: this erases the simulator that scripts/boot-sim.sh picks (the newest
+# iPhone). Run it on a CI machine or a throwaway VM, not your own Mac.
 cd "$(dirname "$0")/.."
 export PATH=/opt/homebrew/opt/node@24/bin:/opt/homebrew/opt/openjdk@17/bin:$HOME/.maestro/bin:$PATH
 export MAESTRO_CLI_NO_ANALYTICS=1

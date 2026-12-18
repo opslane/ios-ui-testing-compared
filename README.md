@@ -14,7 +14,11 @@ Each tool ran 10 times on an M5 Pro Mac mini (macOS VM with 4 cores and 8 GB, Xc
 |---|---|---|---|
 | Runs passed | 10/10 | 10/10 | 10/10 |
 | Time inside the 3 tests (median) | 20 s | 34 s | 74 s |
-| Whole run from a fresh simulator (median) | 100 s | 108 s | 118 s |
+| Test command after the simulator booted (median) | 100 s | 108 s | 118 s |
+
+Appium starts WebDriverAgent on each freshly erased simulator, which took a median of 47 s per run. With one shared session for all three tests (`APPIUM_SHARED_SESSION=1`), Appium also passed 10/10 and its test command median was 109 s. Raw logs are in [results/](results/).
+
+The test command is timed after the simulator has booted. `scripts/run-10-each.sh` erases the newest iPhone simulator, so run it on a CI machine or a throwaway VM.
 
 On GitHub Actions `macos-26` runners ([workflow](.github/workflows/ui-tests.yml)), counting only jobs that got a runner: XCUITest 8/8, Maestro 4/6, Appium 8/8.
 
