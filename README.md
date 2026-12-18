@@ -6,7 +6,17 @@ The same three UI tests, written three ways, run on the same small SwiftUI app:
 - **Maestro**, YAML flows ([maestro/](maestro/))
 - **Appium** with the XCUITest driver and the Python client ([appium/](appium/))
 
-The app is Daybook, a one-screen expense tracker ([Daybook.swift](Daybook/Daybook.swift)). The tests add a coffee and save it, add one and cancel, and save one then undo it. Each tool runs 10 times on GitHub Actions macOS runners ([workflow](.github/workflows/ui-tests.yml)), and the summary job prints how many runs passed and the median test time.
+The app is Daybook, a one-screen expense tracker ([Daybook.swift](Daybook/Daybook.swift)). The tests add a coffee and save it, add one and cancel, and save one then undo it. ## Results (December 2026)
+
+Each tool ran 10 times on an M5 Pro Mac mini (macOS VM with 4 cores and 8 GB, Xcode 27, iOS 27 simulator), taking turns, with the simulator erased before every run ([scripts/run-10-each.sh](scripts/run-10-each.sh)):
+
+| | XCUITest | Maestro 2.14.0 | Appium 4.1.0 |
+|---|---|---|---|
+| Runs passed | 10/10 | 10/10 | 10/10 |
+| Time inside the 3 tests (median) | 20 s | 34 s | 74 s |
+| Whole run from a fresh simulator (median) | 100 s | 108 s | 118 s |
+
+On GitHub Actions `macos-26` runners ([workflow](.github/workflows/ui-tests.yml)), counting only jobs that got a runner: XCUITest 8/8, Maestro 4/6, Appium 8/8.
 
 Write-up: https://macbox.ai/guides/ios-ui-testing-tools-compared/
 
