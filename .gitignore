@@ -1,0 +1,7 @@
+build/
+results/
+*.png
+appium.log
+*.xcodeproj/
+.venv/
+__pycache__/
