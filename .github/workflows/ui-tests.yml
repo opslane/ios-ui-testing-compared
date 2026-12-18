@@ -1,0 +1,98 @@
+name: UI tests
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.tool }} (run ${{ matrix.run }})
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [xcuitest, maestro, appium]
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Generate the Xcode project
+        run: brew install xcodegen && xcodegen
+
+      - name: Boot a simulator
+        run: echo "SIM_UDID=$(scripts/boot-sim.sh)" >> "$GITHUB_ENV"
+
+      # XCUITest: Xcode builds the app and the test runner, then runs the tests.
+      - name: Build (XCUITest)
+        if: matrix.tool == 'xcuitest'
+        run: xcodebuild build-for-testing -scheme Daybook -destination "id=$SIM_UDID" -derivedDataPath build -quiet
+      - name: Test (XCUITest)
+        if: matrix.tool == 'xcuitest'
+        run: scripts/time.sh xcuitest-${{ matrix.run }} xcodebuild test-without-building -scheme Daybook -destination "id=$SIM_UDID" -derivedDataPath build
+
+      # Maestro and Appium test the same app, built once without the test target.
+      - name: Build the app
+        if: matrix.tool != 'xcuitest'
+        run: |
+          xcodebuild build -scheme Daybook -destination "id=$SIM_UDID" -derivedDataPath build -quiet
+          echo "APP_PATH=$PWD/build/Build/Products/Debug-iphonesimulator/Daybook.app" >> "$GITHUB_ENV"
+
+      - name: Install Maestro
+        if: matrix.tool == 'maestro'
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Test (Maestro)
+        if: matrix.tool == 'maestro'
+        run: |
+          maestro --version
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+          scripts/time.sh maestro-${{ matrix.run }} maestro --device "$SIM_UDID" test maestro/
+
+      - name: Install Appium
+        if: matrix.tool == 'appium'
+        run: |
+          npm install -g appium
+          appium driver install xcuitest
+          pip3 install --break-system-packages Appium-Python-Client pytest
+          appium --version && appium driver list --installed
+      - name: Test (Appium)
+        if: matrix.tool == 'appium'
+        run: |
+          appium --log appium.log &
+          sleep 5
+          scripts/time.sh appium-${{ matrix.run }} python3 -m pytest -v appium/
+
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.tool }}-${{ matrix.run }}
+          path: |
+            results/
+            *.png
+            appium.log
+          if-no-files-found: ignore
+
+  summary:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+      - name: Summarize
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, statistics
+          rows = {}
+          for f in glob.glob("artifacts/*/results/*.json"):
+              r = json.load(open(f))
+              rows.setdefault(r["name"].rsplit("-", 1)[0], []).append(r)
+          print("| Tool | Runs | Passed | Median test time (s) |")
+          print("|---|---|---|---|")
+          for tool, rs in sorted(rows.items()):
+              print(f"| {tool} | {len(rs)} | {sum(r['passed'] for r in rs)} | {statistics.median(r['seconds'] for r in rs):.1f} |")
+          PY

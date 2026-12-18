@@ -1,0 +1,14 @@
+appId: com.opslane.examples.Daybook
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "add"
+- tapOn:
+    id: "save"
+- tapOn:
+    id: "undo"
+- assertVisible:
+    id: "total"
+    text: "\\$178\\.50"
+- assertNotVisible: "Coffee"

@@ -1,0 +1,13 @@
+appId: com.opslane.examples.Daybook
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "add"
+- tapOn:
+    id: "save"
+- assertVisible:
+    id: "total"
+    text: "\\$184\\.50"
+- assertVisible: "Coffee"
+- takeScreenshot: maestro-add-coffee
