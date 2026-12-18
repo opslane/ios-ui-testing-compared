@@ -1,8 +1,12 @@
 name: UI tests
 
 on:
-  push:
+  push:            # a push runs each tool once, as a smoke test
   workflow_dispatch:
+    inputs:
+      runs:
+        description: Run numbers, as a JSON list
+        default: '[1,2,3,4,5,6,7,8,9,10]'
 
 jobs:
   test:
@@ -13,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         tool: [xcuitest, maestro, appium]
-        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        run: ${{ fromJSON(inputs.runs || '[1]') }}
     steps:
       - uses: actions/checkout@v5
 
