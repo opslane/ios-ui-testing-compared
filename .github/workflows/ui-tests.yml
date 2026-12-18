@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
+      max-parallel: 3   # macOS runners are scarce; queued jobs get dropped after ~15 min
       matrix:
         tool: [xcuitest, maestro, appium]
         run: ${{ fromJSON(inputs.runs || '[1]') }}
